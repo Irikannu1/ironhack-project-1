@@ -1,0 +1,15 @@
+[Unit]
+Description=Voting results application
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Restart=always
+RestartSec=5
+EnvironmentFile=/etc/votingapp.env
+ExecStartPre=-/usr/bin/docker rm -f result
+ExecStart=/usr/bin/docker run --name result --publish 8080:8080 -e PORT=8080 -e PG_HOST -e PG_PORT -e PG_USER -e PG_PASSWORD -e PG_DATABASE votingapp-result
+ExecStop=/usr/bin/docker stop result
+
+[Install]
+WantedBy=multi-user.target

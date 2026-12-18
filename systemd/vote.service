@@ -1,0 +1,15 @@
+[Unit]
+Description=Voting web application
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Restart=always
+RestartSec=5
+EnvironmentFile=/etc/votingapp.env
+ExecStartPre=-/usr/bin/docker rm -f vote
+ExecStart=/usr/bin/docker run --name vote --publish 80:8080 -e PORT=8080 -e REDIS_HOST -e REDIS_PORT -e VOTING_MODE -e OPTION_A -e OPTION_B votingapp-vote
+ExecStop=/usr/bin/docker stop vote
+
+[Install]
+WantedBy=multi-user.target

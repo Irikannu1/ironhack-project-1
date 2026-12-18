@@ -1,4 +1,12 @@
-# The SSH key pair for the three servers, created by Terraform. deploy.sh and the checker expect:
-#   - the key pair is named votingapp-<your handle> (the whole class shares one AWS account)
-#   - the private key is written to votingapp.pem in the root of the repository (never commit it)
-#   - all three servers use this one key pair
+# Use the deployment EC2 key pairs created in AWS. Keep private PEM files local and never commit them.
+data "aws_key_pair" "web_server" {
+  key_name = "votingapp-web-20261218"
+}
+
+data "aws_key_pair" "data_server" {
+  key_name = "votingapp-data-20261218"
+}
+
+data "aws_key_pair" "worker_server" {
+  key_name = "votingapp-worker-20261218"
+}

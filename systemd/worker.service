@@ -1,0 +1,15 @@
+[Unit]
+Description=Voting application worker
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Restart=always
+RestartSec=5
+EnvironmentFile=/etc/votingapp-worker.env
+ExecStartPre=-/usr/bin/docker rm -f worker
+ExecStart=/usr/bin/docker run --name worker --network host -e DB_HOST -e DB_USERNAME -e DB_PASSWORD -e DB_NAME -e REDIS_HOST -e VOTING_MODE votingapp-worker
+ExecStop=/usr/bin/docker stop worker
+
+[Install]
+WantedBy=multi-user.target

@@ -19,13 +19,13 @@ RUN npm ci && \
 COPY . .
 
 # Set default environment variables for both the application and PostgreSQL connection
-ENV PORT=80 \
+ENV PORT=8080 \
     PG_HOST=db \
     PG_PORT=5432 \
     PG_USER=postgres \
     PG_DATABASE=postgres
 
-EXPOSE 80
+EXPOSE 8080
 
 # node, the unprivileged user the Node image ships
 USER 1000

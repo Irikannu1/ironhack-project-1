@@ -1,6 +1,4 @@
 # The network: a VPC, a public subnet and private subnets, an Internet Gateway, a NAT Gateway and the route tables.
-data "aws_caller_identity" "current" {}
-
 locals {
   az = var.availability_zone
 }
@@ -9,7 +7,7 @@ resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_support   = true
   enable_dns_hostnames = true
-  tags = { Name = "votingapp-${local.student}-vpc" }
+  tags                 = { Name = "votingapp-${local.student}-vpc" }
 }
 
 resource "aws_internet_gateway" "main" {

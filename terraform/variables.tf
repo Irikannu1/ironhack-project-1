@@ -6,6 +6,15 @@ variable "region" {
   default     = "us-east-1"
 }
 
+variable "student" {
+  description = "Stable lowercase handle used to tag this deployment's AWS resources"
+  type        = string
+  validation {
+    condition     = length(var.student) <= 14 && can(regex("^[a-z0-9][a-z0-9-]*$", var.student)) && !endswith(var.student, "-")
+    error_message = "student must be 1-14 lowercase letters, digits, or hyphens, and cannot end with a hyphen."
+  }
+}
+
 variable "my_ip" {
   description = "Your public IPv4 address in CIDR /32 notation"
   type        = string

@@ -30,12 +30,12 @@ FROM base AS final
 # Copy our code from the current folder to the working directory inside the container
 COPY . .
 
-# Make port 80 available for links and/or publish
-EXPOSE 80
+# The unprivileged application user cannot bind to privileged ports.
+EXPOSE 8080
 
 # An unprivileged user; gunicorn 26 needs a home directory for its control socket
 RUN useradd --create-home --uid 10001 app
 USER 10001
 
 # Define our command to be run when launching the container
-CMD ["gunicorn", "app:app", "-b", "0.0.0.0:80", "--log-file", "-", "--access-logfile", "-", "--workers", "4", "--keep-alive", "0"]
+CMD ["gunicorn", "app:app", "-b", "0.0.0.0:8080", "--log-file", "-", "--access-logfile", "-", "--workers", "4", "--keep-alive", "0"]

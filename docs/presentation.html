@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A 10-minute presentation of the Cats vs Dogs AWS voting app assignment.">
+  <title>Cats vs Dogs — AWS Deployment Presentation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: #121e33;
+      --panel-light: #1b2b47;
+      --text: #f3f6fc;
+      --muted: #b6c3d8;
+      --accent: #61d5b0;
+      --accent-2: #78a9ff;
+      --border: #314462;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 85% 10%, #1a3150 0, var(--bg) 42rem);
+      color: var(--text);
+      font: 18px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+
+    .deck {
+      width: min(1120px, calc(100% - 40px));
+      margin: 28px auto;
+    }
+
+    header, footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    header { margin-bottom: 16px; color: var(--muted); font-size: 15px; }
+    header strong { color: var(--text); letter-spacing: .04em; }
+
+    .slide {
+      min-height: min(680px, calc(100vh - 180px));
+      padding: clamp(24px, 5vw, 58px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: linear-gradient(145deg, var(--panel), #101a2b);
+      box-shadow: 0 24px 70px #0006;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 { margin: 8px 0 18px; line-height: 1.12; }
+    h1 { max-width: 850px; font-size: clamp(38px, 6vw, 72px); }
+    h2 { font-size: clamp(30px, 4vw, 48px); }
+    p { max-width: 900px; color: var(--muted); }
+    ul, ol { padding-left: 1.25em; }
+    li { margin: 10px 0; }
+    .accent { color: var(--accent); }
+    .blue { color: var(--accent-2); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #17243a;
+    }
+
+    .card h3 { margin: 0 0 6px; color: var(--accent-2); }
+    .card p { margin: 0; font-size: 16px; }
+
+    .architecture {
+      display: block;
+      width: min(100%, 900px);
+      max-height: 420px;
+      margin: 14px auto 8px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #f4f7fb;
+    }
+
+    .links a, a { color: var(--accent); }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .links a {
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-light);
+      text-decoration: none;
+    }
+
+    details {
+      margin-top: 24px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #0e1929;
+      color: var(--muted);
+    }
+
+    summary { color: var(--text); cursor: pointer; font-weight: 700; }
+    .time { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    .progress {
+      height: 5px;
+      margin: 16px 0;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #263650;
+    }
+
+    .progress span {
+      display: block;
+      width: 16.66%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .2s ease;
+    }
+
+    footer { color: var(--muted); font-size: 15px; }
+    .controls { display: flex; gap: 10px; }
+    button {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel-light);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 640px) {
+      .deck { width: min(100% - 20px, 1120px); margin: 10px auto; }
+      .slide { min-height: calc(100vh - 150px); padding: 24px 20px; }
+      body { font-size: 16px; }
+    }
+
+    @media print {
+      body { background: white; color: #111; }
+      .deck { width: 100%; margin: 0; }
+      header, footer, .progress { display: none; }
+      .slide, .slide[hidden] {
+        display: block !important;
+        min-height: 95vh;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: white;
+        color: #111;
+        box-shadow: none;
+        page-break-after: always;
+      }
+      p, details { color: #333; }
+      details { display: block; }
+      details > * { display: block; }
+      a { color: #0645ad; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <header>
+      <strong>CATDOGVOTE · AWS ASSIGNMENT</strong>
+      <span>10-minute presentation · <span id="counter" aria-live="polite">Slide 1 of 6</span></span>
+    </header>
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+    <section class="slide" id="slide-1" aria-labelledby="title-1">
+      <div class="eyebrow">0:45 · Introduction</div>
+      <h1 id="title-1">Cats vs Dogs<br><span class="accent">Voting App on AWS</span></h1>
+      <p>A small voting application deployed as a three-tier AWS system, ready for a live assignment demo.</p>
+      <div class="grid">
+        <div class="card"><h3>Assignment</h3><p>Deploy a functioning app, not just infrastructure.</p></div>
+        <div class="card"><h3>How I worked</h3><p>Completed individually, with Copilot as a technical assistant for inspection, troubleshooting, and deployment fixes.</p></div>
+      </div>
+      <div class="links">
+        <a href="http://34.201.26.189/">Open vote page</a>
+        <a href="http://34.201.26.189:8080/">Open results page</a>
+      </div>
+      <details>
+        <summary>Speaker notes</summary>
+        <p>I completed this assignment individually and used Copilot as a technical assistant. I made the decisions and verified the results. The goal was to deploy the Cats vs Dogs voting app to AWS and have a working version ready to demonstrate.</p>
+      </details>
+    </section>
+
+    <section class="slide" id="slide-2" aria-labelledby="title-2" hidden>
+      <div class="eyebrow">2:15 · Architecture and vote flow</div>
+      <h2 id="title-2">A vote travels through three tiers</h2>
+      <img class="architecture" src="architecture.png" alt="Diagram: browser vote page to public web EC2, Redis, worker EC2, PostgreSQL, and results page.">
+      <ol>
+        <li>Click <strong>Cats</strong> or <strong>Dogs</strong> on the public vote page.</li>
+        <li>The vote app publishes the selection to private Redis.</li>
+        <li>The private worker reads it and writes it to PostgreSQL.</li>
+        <li>The results app reads PostgreSQL and renders the totals at port 8080.</li>
+      </ol>
+      <details>
+        <summary>Speaker notes</summary>
+        <p>The web tier is public: vote is served at port 80 and results at port 8080. The worker and data tiers are in private subnets. Redis uses port 6379 and PostgreSQL uses port 5432. The worker and data hosts have no public IPs. The web host is the SSH jump host, and a NAT Gateway provides outbound access to private hosts without exposing them to inbound internet traffic.</p>
+      </details>
+    </section>
+
+    <section class="slide" id="slide-3" aria-labelledby="title-3" hidden>
+      <div class="eyebrow">2:00 · Build and deployment</div>
+      <h2 id="title-3">Infrastructure first, application second</h2>
+      <div class="grid">
+        <div class="card"><h3>1 · Plan</h3><p>Selected a dedicated VPC to meet the public/private tier requirements.</p></div>
+        <div class="card"><h3>2 · Provision</h3><p>HCP Terraform created 18 AWS resources: network, routes, security groups, and three EC2 instances.</p></div>
+        <div class="card"><h3>3 · Deploy</h3><p>Installed Docker remotely; built images and started database, worker, vote, and results services.</p></div>
+        <div class="card"><h3>4 · Keep alive</h3><p>systemd supervises the application containers and restarts them when needed.</p></div>
+      </div>
+      <p class="blue">Terraform apply: 18 added · 0 changed · 0 destroyed</p>
+      <details>
+        <summary>Speaker notes</summary>
+        <p>I reviewed the plan before applying it. HCP Terraform used AWS dynamic credentials. After infrastructure was ready, the deployment script installed Docker on the instances, started PostgreSQL and Redis on the data host, deployed the worker, then deployed vote and results on the web host. The private tier was accessed through the web server's SSH jump-host path.</p>
+      </details>
+    </section>
+
+    <section class="slide" id="slide-4" aria-labelledby="title-4" hidden>
+      <div class="eyebrow">2:30 · Challenges and fixes</div>
+      <h2 id="title-4">The first deploy was not the final deploy</h2>
+      <div class="grid">
+        <div class="card"><h3>VPC fit</h3><p>The suggested VPC did not match the required tier layout; Terraform provisions a dedicated VPC.</p></div>
+        <div class="card"><h3>Local tooling</h3><p>Docker was missing locally; images were built on the AWS hosts instead.</p></div>
+        <div class="card"><h3>SSH keys</h3><p>WSL saw Windows-mounted PEM files as mode 0777. Secure temporary copies with mode 0600 fixed SSH.</p></div>
+        <div class="card"><h3>SSH proxy quoting</h3><p>Replaced a split-prone command string with Bash argument arrays.</p></div>
+        <div class="card"><h3>Port permissions</h3><p>Non-root containers could not bind port 80. They now listen on 8080 internally, with host ports mapped to 80 and 8080.</p></div>
+        <div class="card"><h3>Safe rerun</h3><p>Reused the saved database password and skipped Terraform for the app-only redeployment.</p></div>
+      </div>
+      <details>
+        <summary>Speaker notes</summary>
+        <p>The first HTTP health check failed. Systemd logs showed EACCES: the Node and Gunicorn processes ran as unprivileged users and were configured to bind to port 80. I moved both containers to port 8080 internally and published host port 80 for voting and 8080 for results. I also corrected SSH argument quoting and staged PEM keys in a private temporary Linux directory. The follow-up deployment explicitly skipped Terraform, leaving the infrastructure unchanged.</p>
+      </details>
+    </section>
+
+    <section class="slide" id="slide-5" aria-labelledby="title-5" hidden>
+      <div class="eyebrow">1:30 · Verification</div>
+      <h2 id="title-5">Both public pages are live</h2>
+      <div class="grid">
+        <div class="card"><h3>Vote page · HTTP 200</h3><p><a href="http://34.201.26.189/">http://34.201.26.189/</a><br>Cats and Dogs buttons displayed.</p></div>
+        <div class="card"><h3>Results page · browser verified</h3><p><a href="http://34.201.26.189:8080/">http://34.201.26.189:8080/</a><br>Results screen loaded.</p></div>
+      </div>
+      <p><strong>Live demo:</strong> click a vote, then refresh the results page to show the recorded total.</p>
+      <details>
+        <summary>Speaker notes</summary>
+        <p>The successful Terraform apply created 18 resources. The app-only deployment built the images, started the services, and passed HTTP health checks. I verified the vote and results pages in the browser. I did not submit a vote during verification, so I will click one option now to demonstrate the end-to-end path.</p>
+      </details>
+    </section>
+
+    <section class="slide" id="slide-6" aria-labelledby="title-6" hidden>
+      <div class="eyebrow">1:00 · Wrap-up</div>
+      <h2 id="title-6">A working demo, with clear limits</h2>
+      <ul>
+        <li>Individually completed, with AI assistance for troubleshooting and deployment.</li>
+        <li>Public-IP URLs use HTTP; there is no custom DNS name or TLS certificate.</li>
+        <li>AWS resources remain running for the presentation and may continue to incur charges.</li>
+      </ul>
+      <p class="accent">The key lesson: verify each application layer, not only the infrastructure apply.</p>
+      <details>
+        <summary>Speaker notes</summary>
+        <p>This deployment is suitable for the assignment demo, not a production security design. It uses public-IP HTTP URLs rather than HTTPS and a custom domain. The resources are intentionally left running so the app is available to present; they should be torn down after the demo if no longer needed, to avoid ongoing AWS charges.</p>
+      </details>
+    </section>
+
+    <footer>
+      <span>Use the left/right arrow keys to navigate.</span>
+      <div class="controls">
+        <button id="previous" type="button" aria-label="Previous slide">Previous</button>
+        <button id="next" type="button" aria-label="Next slide">Next</button>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("counter");
+    const progress = document.getElementById("progress");
+    const previous = document.getElementById("previous");
+    const next = document.getElementById("next");
+    let current = 0;
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((slide, position) => {
+        slide.hidden = position !== current;
+      });
+      counter.textContent = `Slide ${current + 1} of ${slides.length}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+    }
+
+    previous.addEventListener("click", () => showSlide(current - 1));
+    next.addEventListener("click", () => showSlide(current + 1));
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight") showSlide(current + 1);
+      if (event.key === "ArrowLeft") showSlide(current - 1);
+    });
+    showSlide(0);
+  </script>
+</body>
+</html>
